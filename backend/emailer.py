@@ -26,11 +26,11 @@ def _send_via_smtp(*, to: list[str], subject: str, html: str, smtp_host: str, sm
     msg.attach(MIMEText(html, "html", "utf-8"))
 
     if smtp_port == 465:
-        with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=20) as server:
+        with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=10) as server:
             server.login(smtp_user, smtp_password)
             server.sendmail(smtp_user, to, msg.as_string())
     else:
-        with smtplib.SMTP(smtp_host, smtp_port, timeout=20) as server:
+        with smtplib.SMTP(smtp_host, smtp_port, timeout=10) as server:
             server.starttls()
             server.login(smtp_user, smtp_password)
             server.sendmail(smtp_user, to, msg.as_string())
@@ -41,7 +41,43 @@ async def send_email(*, to: list[str], subject: str, html: str, idempotency_key:
     """Send one email; `html` comes from a server-side template (G4). Returns the provider id."""
     _assert_safe_email(subject, html)
 
-    # Preferred: standard SMTP (e.g. Gmail with an App Password)
+    # 1) Preferred on Render Free Tier: Brevo HTTPS API (port 443 — never blocked by Render)
+    brevo_key = (os.environ.get("BREVO_API_KEY") or "").strip()
+    if brevo_key:
+        sender_email = (os.environ.get("BREVO_SENDER_EMAIL") or os.environ.get("SMTP_USER") or "rathodenterprise07@gmail.com").strip()
+        payload = {
+            "sender": {"name": EMAIL_FROM_NAME, "email": sender_email},
+            "to": [{"email": addr} for addr in to],
+            "subject": subject,
+            "htmlContent": html,
+        }
+        async with httpx.AsyncClient(timeout=15) as client:
+            resp = await client.post(
+                "https://api.brevo.com/v3/smtp/email",
+                headers={"api-key": brevo_key, "Content-Type": "application/json", "Accept": "application/json"},
+                json=payload,
+            )
+        if 200 <= resp.status_code < 300:
+            return resp.json().get("messageId", "brevo-ok")
+        logger.error("Brevo send failed: %s %s", resp.status_code, resp.text[:300])
+        raise HTTPException(502, "Failed to send email via Brevo")
+
+    # 2) Alternative HTTPS API: Resend
+    resend_key = (os.environ.get("RESEND_API_KEY") or "").strip()
+    if resend_key:
+        from_addr = (os.environ.get("RESEND_FROM") or f"{EMAIL_FROM_NAME} <onboarding@resend.dev>").strip()
+        async with httpx.AsyncClient(timeout=15) as client:
+            resp = await client.post(
+                "https://api.resend.com/emails",
+                headers={"Authorization": f"Bearer {resend_key}", "Content-Type": "application/json"},
+                json={"from": from_addr, "to": to, "subject": subject, "html": html},
+            )
+        if 200 <= resp.status_code < 300:
+            return resp.json().get("id", "resend-ok")
+        logger.error("Resend send failed: %s %s", resp.status_code, resp.text[:300])
+        raise HTTPException(502, "Failed to send email via Resend")
+
+    # 3) Fallback: standard SMTP (note: Render Free Tier blocks outbound SMTP ports 25/465/587)
     smtp_user = (os.environ.get("SMTP_USER") or "").strip()
     smtp_password = (os.environ.get("SMTP_PASSWORD") or "").strip().replace(" ", "")
     if smtp_user and smtp_password:
@@ -62,10 +98,10 @@ async def send_email(*, to: list[str], subject: str, html: str, idempotency_key:
             logger.error("SMTP send failed: %s", exc)
             raise HTTPException(502, "Failed to send email via SMTP")
 
-    # Fallback: Emergent email proxy if configured
+    # 4) Fallback: Emergent email proxy if configured
     key = os.environ.get("EMERGENT_EMAIL_KEY")
     if not key:
-        raise HTTPException(503, "Email is not configured yet (set SMTP_USER and SMTP_PASSWORD)")
+        raise HTTPException(503, "Email is not configured yet (set BREVO_API_KEY or RESEND_API_KEY)")
     payload = {"to": to, "subject": subject, "html": html, "from_name": EMAIL_FROM_NAME}
     if EMAIL_REPLY_TO:
         payload["contact_email"] = EMAIL_REPLY_TO

@@ -18,6 +18,10 @@ services:
         value: "*"
       - key: ENQUIRY_NOTIFY_EMAIL
         value: dhavalrathod6452@gmail.com
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_SENDER_EMAIL
+        value: rathodenterprise07@gmail.com
       - key: SMTP_USER
         sync: false
       - key: SMTP_PASSWORD
