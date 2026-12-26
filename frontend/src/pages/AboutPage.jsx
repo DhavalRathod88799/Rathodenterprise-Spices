@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Eye, Target, Store, Factory, Package, ShoppingBasket, ArrowRight } from 'lucide-react';
 import { Seo } from '../components/Seo';
 import { SpicePageHero, SpiceSectionHeader } from '../components/spice/SpicePageHero';
+import { CredentialsStrip } from '../components/spice/CredentialsStrip';
 import { Team } from '../components/Team';
 import { Reveal } from '../components/motion';
 import { images } from '../lib/images';
@@ -62,6 +63,8 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      <CredentialsStrip dark />
 
       <section id="our-clients" className="py-24 bg-white" data-testid="about-clients">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

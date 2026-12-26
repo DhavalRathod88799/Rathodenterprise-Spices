@@ -46,6 +46,16 @@ export const Footer = () => (
           >
             <MessageCircle className="w-4 h-4 mr-2" />WhatsApp Enquiry
           </a>
+          <div className="mt-5 flex flex-wrap gap-1.5" data-testid="footer-credentials">
+            {['FSSAI Approved', 'DGFT Approved', 'Govt. Verified IEC'].map((label) => (
+              <span
+                key={label}
+                className="inline-flex items-center rounded-full border border-gold/40 bg-white/[0.04] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-gold"
+              >
+                {label}
+              </span>
+            ))}
+          </div>
         </div>
 
         {/* International Trade */}

@@ -4,6 +4,7 @@ import { Seo } from '../components/Seo';
 import { SpicePageHero, SpiceSectionHeader } from '../components/spice/SpicePageHero';
 import { SpiceCard } from '../components/spice/SpiceCard';
 import { TrustGrid } from '../components/spice/TrustGrid';
+import { CredentialsStrip } from '../components/spice/CredentialsStrip';
 import { Reveal } from '../components/motion';
 import { spices } from '../data/spices';
 import { images } from '../lib/images';
@@ -53,6 +54,8 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      <CredentialsStrip />
 
       <section className="py-24 bg-white" data-testid="home-products">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
