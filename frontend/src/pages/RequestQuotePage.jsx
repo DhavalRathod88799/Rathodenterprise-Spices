@@ -22,6 +22,7 @@ import { SpicePageHero } from '../components/spice/SpicePageHero';
 import { ENQUIRY_TYPES, PACKAGING_OPTIONS, PRODUCT_OPTIONS, spices } from '../data/spices';
 import { EXPORT_WHATSAPP_URL, EXPORT_EMAIL, EXPORT_PHONES } from '../lib/contact';
 import { Reveal } from '../components/motion';
+import { useRfqBasket } from '../context/RfqBasketContext';
 
 const enquirySchema = z.object({
   enquiryType: z.enum(['request_quote', 'product_samples', 'whatsapp', 'general']),
@@ -59,6 +60,11 @@ const FieldError = ({ message, testId }) =>
 
 export default function RequestQuotePage() {
   const [searchParams] = useSearchParams();
+  const { items: basketItems, clearBasket } = useRfqBasket();
+  const fromBasket = searchParams.get('basket') === '1' && basketItems.length > 0;
+  const basketSummary = fromBasket
+    ? basketItems.map((i) => `${i.name} (Form: ${i.form}${i.quantity ? `, Qty: ${i.quantity}` : ''})`).join('\n')
+    : '';
   const [submitSuccess, setSubmitSuccess] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionId, setSubmissionId] = useState(() =>
@@ -83,14 +89,16 @@ export default function RequestQuotePage() {
       businessEmail: '',
       country: '',
       contactNumber: '',
-      products: PRODUCT_OPTIONS.some((o) => o.value === searchParams.get('product'))
-        ? [searchParams.get('product')]
-        : [],
-      estimatedQuantity: '',
+      products: fromBasket
+        ? basketItems.map((i) => i.slug)
+        : PRODUCT_OPTIONS.some((o) => o.value === searchParams.get('product'))
+          ? [searchParams.get('product')]
+          : [],
+      estimatedQuantity: fromBasket ? basketItems.map((i) => `${i.name}: ${i.quantity || 'TBD'}`).join(', ').slice(0, 115) : '',
       preferredPackaging: '',
       qualitySpecifications: '',
       destinationPort: '',
-      additionalRequirements: '',
+      additionalRequirements: basketSummary,
       productForm: '',
       sampleRequired: false,
       targetMarket: '',
@@ -109,6 +117,7 @@ export default function RequestQuotePage() {
         throw new Error('Unexpected server response');
       }
       setSubmitSuccess(response.data);
+      if (fromBasket) clearBasket();
       toast.success('Enquiry received!', {
         description: `Reference ${response.data.reference_id} — our export desk will respond to your business email.`,
       });

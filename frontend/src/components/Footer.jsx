@@ -7,6 +7,8 @@ import { EXPORT_PHONES, EXPORT_WHATSAPP_URL } from '../lib/contact';
 
 const company = [
   { label: 'About Us', to: '/about' },
+  { label: 'Knowledge Centre', to: '/knowledge-centre' },
+  { label: 'Buyer FAQ', to: '/faq' },
   { label: 'Our Clients', to: '/about#our-clients' },
   { label: 'Our Team', to: '/about#our-team' },
   { label: 'Contact Us', to: '/contact' },

@@ -4,6 +4,9 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { Toaster } from './components/ui/sonner';
+import { RfqBasketProvider } from './context/RfqBasketContext';
+import { RfqBasketDrawer } from './components/RfqBasketDrawer';
+import { WhatsAppAssistant } from './components/WhatsAppAssistant';
 import HomePage from './pages/HomePage';
 import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
@@ -12,6 +15,7 @@ import InternationalTradePage from './pages/InternationalTradePage';
 import OurSpicesPage from './pages/OurSpicesPage';
 import SpiceDetailPage from './pages/SpiceDetailPage';
 import RequestQuotePage from './pages/RequestQuotePage';
+import KnowledgeCentrePage from './pages/KnowledgeCentrePage';
 import FaqPage from './pages/FaqPage';
 import NotFoundPage from './pages/NotFoundPage';
 
@@ -32,27 +36,32 @@ const ScrollManager = () => {
 
 function App() {
   return (
-    <BrowserRouter>
-      <div className="App">
-        <ScrollManager />
-        <Header />
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/international-trade" element={<InternationalTradePage />} />
-          <Route path="/our-products" element={<OurSpicesPage />} />
-          <Route path="/our-spices" element={<Navigate to="/our-products" replace />} />
-          <Route path="/spices/:slug" element={<SpiceDetailPage />} />
-          <Route path="/request-quote" element={<RequestQuotePage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          <Route path="/admin/enquiries" element={<AdminEnquiriesPage />} />
-          <Route path="/faq" element={<FaqPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-        <Footer />
-        <Toaster />
-      </div>
-    </BrowserRouter>
+    <RfqBasketProvider>
+      <BrowserRouter>
+        <div className="App">
+          <ScrollManager />
+          <Header />
+          <RfqBasketDrawer />
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/international-trade" element={<InternationalTradePage />} />
+            <Route path="/our-products" element={<OurSpicesPage />} />
+            <Route path="/our-spices" element={<Navigate to="/our-products" replace />} />
+            <Route path="/spices/:slug" element={<SpiceDetailPage />} />
+            <Route path="/request-quote" element={<RequestQuotePage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/admin/enquiries" element={<AdminEnquiriesPage />} />
+            <Route path="/knowledge-centre" element={<KnowledgeCentrePage />} />
+            <Route path="/faq" element={<FaqPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+          <Footer />
+          <WhatsAppAssistant />
+          <Toaster />
+        </div>
+      </BrowserRouter>
+    </RfqBasketProvider>
   );
 }
 

@@ -5,6 +5,7 @@ import { SpicePageHero, SpiceSectionHeader } from '../components/spice/SpicePage
 import { SpiceCard } from '../components/spice/SpiceCard';
 import { TrustGrid } from '../components/spice/TrustGrid';
 import { CredentialsStrip } from '../components/spice/CredentialsStrip';
+import { ExportProcessTimeline } from '../components/spice/ExportProcessTimeline';
 import { Reveal } from '../components/motion';
 import { spices } from '../data/spices';
 import { images } from '../lib/images';
@@ -70,12 +71,15 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><TrustGrid /></div>
       </section>
 
+      <ExportProcessTimeline />
+
       <section className="py-20 bg-forest-950" data-testid="home-cta-band">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="font-serif text-3xl md:text-4xl font-bold text-white mb-4">Looking to source from India?</h2>
           <p className="text-forest-100/85 mb-8">Tell us the products, quantity, packaging and destination port, and our export desk will respond.</p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
             <Link to="/request-quote" data-testid="home-cta-quote" className="btn-shine inline-flex items-center justify-center rounded-full bg-gold px-8 py-4 text-sm font-bold text-forest-900 hover:bg-gold-light transition-colors duration-300">Request a Quote <ArrowRight className="w-4 h-4 ml-2" /></Link>
+            <a href="/Rathod-Enterprise-Company-Profile.pdf" download data-testid="home-cta-profile-pdf" className="inline-flex items-center justify-center rounded-full border border-white/30 px-8 py-4 text-sm font-bold text-white hover:border-gold hover:text-gold transition-colors duration-300">Company Profile (PDF)</a>
             <a href={EXPORT_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" data-testid="home-cta-whatsapp" className="inline-flex items-center justify-center rounded-full border border-gold/60 px-8 py-4 text-sm font-bold text-gold hover:bg-gold hover:text-forest-900 transition-colors duration-300"><MessageCircle className="w-4 h-4 mr-2" />WhatsApp +91 8200062720</a>
           </div>
         </div>
