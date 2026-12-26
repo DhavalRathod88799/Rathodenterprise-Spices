@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: rathod-enterprise-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn server:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGO_URL
+        sync: false
+      - key: DB_NAME
+        value: rathod_enterprise
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: ENQUIRY_NOTIFY_EMAIL
+        value: rathodenterprise07@gmail.com
