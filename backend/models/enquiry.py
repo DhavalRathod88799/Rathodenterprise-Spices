@@ -67,6 +67,9 @@ class ExportEnquiry(BaseModel):
     qualitySpecifications: str = Field(default="", max_length=3000)
     destinationPort: str = Field(min_length=2, max_length=120)
     additionalRequirements: str = Field(default="", max_length=3000)
+    productForm: str = Field(default="", max_length=60)
+    sampleRequired: bool = False
+    targetMarket: str = Field(default="", max_length=200)
     website: str = Field(default="", max_length=0)  # honeypot — must stay empty
     submissionId: str | None = Field(default=None, max_length=64)
 
@@ -80,6 +83,8 @@ class ExportEnquiry(BaseModel):
         "destinationPort",
         "qualitySpecifications",
         "additionalRequirements",
+        "productForm",
+        "targetMarket",
         mode="before",
     )
     @classmethod

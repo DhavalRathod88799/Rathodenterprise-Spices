@@ -20,7 +20,7 @@ router = APIRouter(prefix="/admin")
 TOKEN_TTL_SECONDS = 8 * 3600
 _FAIL_WINDOW = 900
 _FAIL_MAX = 5
-_GLOBAL_FAIL_MAX = 20
+_GLOBAL_FAIL_MAX = 50
 _fails: dict[str, deque] = defaultdict(deque)
 _global_fails: deque = deque()
 
@@ -276,6 +276,7 @@ async def export_csv(
             "Reference", "Status", "Created At (UTC)", "Enquiry Type",
             "Buyer Name", "Company", "Email", "Country", "Phone",
             "Products", "Quantity", "Packaging", "Destination Port",
+            "Product Form", "Sample Required", "Target Market",
             "Specifications", "Message", "Email Status", "Owner Note",
         ])
         for e in items:
@@ -293,6 +294,9 @@ async def export_csv(
                 e.get("estimatedQuantity", ""),
                 e.get("preferredPackaging", ""),
                 e.get("destinationPort", ""),
+                e.get("productForm", ""),
+                "Yes" if e.get("sampleRequired") else "No",
+                e.get("targetMarket", ""),
                 e.get("qualitySpecifications", ""),
                 e.get("additionalRequirements", ""),
                 e.get("email_status", ""),
