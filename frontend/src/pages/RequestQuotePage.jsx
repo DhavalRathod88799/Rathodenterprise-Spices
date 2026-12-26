@@ -25,19 +25,20 @@ import { Reveal } from '../components/motion';
 
 const enquirySchema = z.object({
   enquiryType: z.enum(['request_quote', 'product_samples', 'whatsapp', 'general']),
-  buyerName: z.string().min(2, 'Please enter your full name').max(120),
-  companyName: z.string().min(2, 'Please enter your company name').max(150),
-  businessEmail: z.string().email('Enter a valid business email'),
-  country: z.string().min(2, 'Country is required').max(80),
+  buyerName: z.string().trim().min(2, 'Please enter your full name').max(120),
+  companyName: z.string().trim().min(2, 'Please enter your company name').max(150),
+  businessEmail: z.string().trim().email('Enter a valid business email'),
+  country: z.string().trim().min(2, 'Country is required').max(80),
   contactNumber: z
     .string()
+    .trim()
     .regex(/^\+?[0-9][0-9\s\-()]{6,23}$/, 'Enter a valid contact number with country code'),
   products: z.array(z.string()).min(1, 'Select at least one spice product'),
-  estimatedQuantity: z.string().min(1, 'Please indicate an estimated quantity').max(120),
-  preferredPackaging: z.string().min(2, 'Select a preferred packaging option').max(120),
-  qualitySpecifications: z.string().max(3000).optional().or(z.literal('')),
-  destinationPort: z.string().min(2, 'Destination port is required').max(120),
-  additionalRequirements: z.string().max(3000).optional().or(z.literal('')),
+  estimatedQuantity: z.string().trim().min(1, 'Please indicate an estimated quantity').max(120),
+  preferredPackaging: z.string().trim().min(2, 'Select a preferred packaging option').max(120),
+  qualitySpecifications: z.string().trim().max(3000, 'Maximum 3,000 characters allowed').optional().or(z.literal('')),
+  destinationPort: z.string().trim().min(2, 'Destination port is required').max(120),
+  additionalRequirements: z.string().trim().max(3000, 'Maximum 3,000 characters allowed').optional().or(z.literal('')),
   website: z.string().max(0, 'Spam detected'),
 });
 
@@ -57,6 +58,9 @@ export default function RequestQuotePage() {
   const [searchParams] = useSearchParams();
   const [submitSuccess, setSubmitSuccess] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionId, setSubmissionId] = useState(() =>
+    typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `sub-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+  );
 
   const {
     register,
@@ -94,7 +98,10 @@ export default function RequestQuotePage() {
   const onSubmit = async (values) => {
     setIsSubmitting(true);
     try {
-      const response = await axios.post('/api/export-enquiries', values, { timeout: 15000 });
+      const response = await axios.post('/api/export-enquiries', { ...values, submissionId }, { timeout: 25000 });
+      if (!response.data || typeof response.data !== 'object' || !response.data.reference_id) {
+        throw new Error('Unexpected server response');
+      }
       setSubmitSuccess(response.data);
       toast.success('Enquiry received!', {
         description: `Reference ${response.data.reference_id} — our export desk will respond to your business email.`,
@@ -102,9 +109,16 @@ export default function RequestQuotePage() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
       console.error('Enquiry submission failed:', error);
-      const detail = error.response?.status === 429
-        ? 'Too many enquiries from your network. Please try again later or reach us on WhatsApp.'
-        : error.response?.data?.detail || 'Submission failed. Please check your connection and try again.';
+      const rawDetail = error.response?.data?.detail;
+      let detail = 'Submission failed. Please check your connection and try again.';
+      if (error.response?.status === 429) {
+        detail = 'Too many enquiries from your network. Please try again later or reach us on WhatsApp.';
+      } else if (typeof rawDetail === 'string' && rawDetail.trim()) {
+        detail = rawDetail;
+      } else if (Array.isArray(rawDetail) && rawDetail.length > 0) {
+        const firstMsg = rawDetail.map((d) => (typeof d?.msg === 'string' ? d.msg : null)).filter(Boolean)[0];
+        detail = firstMsg || 'Please check your details and try again.';
+      }
       toast.error('Could not submit enquiry', { description: detail });
     } finally {
       setIsSubmitting(false);
@@ -113,6 +127,9 @@ export default function RequestQuotePage() {
 
   const resetForm = () => {
     setSubmitSuccess(null);
+    setSubmissionId(
+      typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `sub-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`
+    );
     reset({
       enquiryType: 'request_quote',
       buyerName: '',
@@ -356,10 +373,12 @@ export default function RequestQuotePage() {
                     id="qualitySpecifications"
                     data-testid="quote-quality-specs"
                     rows={3}
+                    maxLength={3000}
                     className="w-full rounded-xl bg-cream border border-[#D5DECD] px-4 py-3 text-forest-900 placeholder:text-forest-700/40 focus:outline-none focus:ring-2 focus:ring-[#0D5C3A] focus:border-transparent transition-shadow duration-200"
                     placeholder="Grading, form, cleanliness or other quality expectations (optional)"
                     {...register('qualitySpecifications')}
                   />
+                  <FieldError message={errors.qualitySpecifications?.message} testId="quote-quality-specs-error" />
                 </div>
 
                 <div>
@@ -368,10 +387,12 @@ export default function RequestQuotePage() {
                     id="additionalRequirements"
                     data-testid="quote-additional-requirements"
                     rows={3}
+                    maxLength={3000}
                     className="w-full rounded-xl bg-cream border border-[#D5DECD] px-4 py-3 text-forest-900 placeholder:text-forest-700/40 focus:outline-none focus:ring-2 focus:ring-[#0D5C3A] focus:border-transparent transition-shadow duration-200"
                     placeholder="Labelling, private label, shipment timing — anything else we should know (optional)"
                     {...register('additionalRequirements')}
                   />
+                  <FieldError message={errors.additionalRequirements?.message} testId="quote-additional-requirements-error" />
                 </div>
 
                 {/* Honeypot — hidden from humans */}

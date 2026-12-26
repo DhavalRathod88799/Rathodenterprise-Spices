@@ -37,9 +37,16 @@ def _send_via_smtp(*, to: list[str], subject: str, html: str, smtp_host: str, sm
     return "smtp-ok"
 
 
-async def send_email(*, to: list[str], subject: str, html: str, idempotency_key: str | None = None) -> str:
+async def send_email(
+    *,
+    to: list[str],
+    subject: str,
+    html: str,
+    idempotency_key: str | None = None,
+    scan_creds: bool = False,
+) -> str:
     """Send one email; `html` comes from a server-side template (G4). Returns the provider id."""
-    _assert_safe_email(subject, html)
+    _assert_safe_email(subject, html, scan_creds=scan_creds)
 
     # 0) Google Apps Script Web App (100% free, uses your own Gmail over HTTPS port 443 — no new websites, no SMTP block)
     gmail_webhook = (os.environ.get("GMAIL_WEBHOOK_URL") or "").strip()

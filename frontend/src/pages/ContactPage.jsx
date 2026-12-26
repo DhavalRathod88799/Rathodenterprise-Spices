@@ -19,7 +19,10 @@ export default function ContactPage() {
     e.preventDefault();
     setSending(true);
     try {
-      await axios.post('/api/contact', form, { timeout: 15000 });
+      const res = await axios.post('/api/contact', form, { timeout: 25000 });
+      if (!res.data || res.data.status !== 'ok') {
+        throw new Error('Unexpected server response');
+      }
       toast.success('Message sent', { description: 'Thank you. We will get back to you soon.' });
       setForm(empty);
     } catch (err) {

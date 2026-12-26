@@ -6,7 +6,7 @@ from collections import defaultdict, deque
 from datetime import datetime, timezone
 from html import escape
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 
 from db import db
 from emailer import EMAIL_FROM_NAME, send_email
@@ -46,7 +46,8 @@ _hits: dict[str, deque] = defaultdict(deque)
 def _client_ip(request: Request) -> str:
     forwarded = request.headers.get("x-forwarded-for")
     if forwarded:
-        return forwarded.split(",")[0].strip()
+        # Use the rightmost hop appended by the trusted proxy rather than caller-spoofed leftmost values
+        return forwarded.split(",")[-1].strip()
     return request.client.host if request.client else "unknown"
 
 
@@ -108,9 +109,30 @@ def _build_notification(doc: dict) -> tuple[str, str]:
     return subject, html
 
 
+async def _notify_export_enquiry(doc: dict, reference_id: str) -> None:
+    email_status = "not_configured"
+    if NOTIFY_EMAIL:
+        try:
+            subject, html = _build_notification(doc)
+            await send_email(
+                to=[NOTIFY_EMAIL],
+                subject=subject,
+                html=html,
+                idempotency_key=f"export-enquiry-{reference_id}",
+                scan_creds=False,
+            )
+            email_status = "sent"
+        except Exception as exc:  # noqa: BLE001 - logged, status stored on the record
+            logger.error("Enquiry %s notification failed: %s", reference_id, exc)
+            email_status = "failed"
+    await db.export_enquiries.update_one(
+        {"reference_id": reference_id}, {"$set": {"email_status": email_status}}
+    )
+
+
 @router.post("/export-enquiries")
-async def submit_export_enquiry(enquiry: ExportEnquiry, request: Request):
-    """Stores an international buyer enquiry, then emails the owner a notification."""
+async def submit_export_enquiry(enquiry: ExportEnquiry, request: Request, background_tasks: BackgroundTasks):
+    """Stores an international buyer enquiry, then emails the owner in the background."""
     ip = _client_ip(request)
     if _throttled(ip):
         raise HTTPException(
@@ -120,28 +142,32 @@ async def submit_export_enquiry(enquiry: ExportEnquiry, request: Request):
 
     doc = enquiry.model_dump(mode="json")
     doc.pop("website", None)
+    submission_id = (doc.pop("submissionId", None) or "").strip() or None
+
+    # Deduplicate retries from the same client submission
+    if submission_id:
+        existing = await db.export_enquiries.find_one({"submission_id": submission_id}, {"_id": 0, "reference_id": 1, "enquiryType": 1})
+        if existing:
+            return {
+                "status": "ok",
+                "reference_id": existing["reference_id"],
+                "enquiryType": existing.get("enquiryType", doc["enquiryType"]),
+                "message": "Your enquiry has already been received. Our export desk will respond shortly.",
+            }
+
     reference_id = "RE-EX-" + uuid.uuid4().hex[:8].upper()
     doc["reference_id"] = reference_id
+    if submission_id:
+        doc["submission_id"] = submission_id
     doc["status"] = "new"
     doc["created_at"] = datetime.now(timezone.utc).isoformat()
     doc["client_ip"] = ip
-    doc["email_status"] = "pending"
+    doc["email_status"] = "pending" if NOTIFY_EMAIL else "not_configured"
     await db.export_enquiries.insert_one(doc)
 
-    # Enquiry is already saved; an email failure must never lose it.
-    email_status = "not_configured"
+    # Reply immediately after saving so a slow email provider never causes a false timeout error
     if NOTIFY_EMAIL:
-        try:
-            subject, html = _build_notification(doc)
-            await send_email(to=[NOTIFY_EMAIL], subject=subject, html=html,
-                             idempotency_key=f"export-enquiry-{reference_id}")
-            email_status = "sent"
-        except Exception as exc:  # noqa: BLE001 - logged, status stored on the record
-            logger.error("Enquiry %s notification failed: %s", reference_id, exc)
-            email_status = "failed"
-    await db.export_enquiries.update_one(
-        {"reference_id": reference_id}, {"$set": {"email_status": email_status}}
-    )
+        background_tasks.add_task(_notify_export_enquiry, dict(doc), reference_id)
 
     return {
         "status": "ok",

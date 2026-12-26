@@ -20,7 +20,9 @@ router = APIRouter(prefix="/admin")
 TOKEN_TTL_SECONDS = 8 * 3600
 _FAIL_WINDOW = 900
 _FAIL_MAX = 5
+_GLOBAL_FAIL_MAX = 20
 _fails: dict[str, deque] = defaultdict(deque)
+_global_fails: deque = deque()
 
 
 def _admin_username() -> str:
@@ -84,18 +86,22 @@ class EnquiryUpdate(BaseModel):
 async def admin_login(body: LoginRequest, request: Request):
     expected_user = _admin_username()
     pw = _admin_password()
-    ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip()
+    forwarded = request.headers.get("x-forwarded-for")
+    ip = (forwarded.split(",")[-1].strip() if forwarded else (request.client.host if request.client else "unknown"))
     window = _fails[ip]
     now = time.time()
     while window and now - window[0] > _FAIL_WINDOW:
         window.popleft()
-    if len(window) >= _FAIL_MAX:
+    while _global_fails and now - _global_fails[0] > _FAIL_WINDOW:
+        _global_fails.popleft()
+    if len(window) >= _FAIL_MAX or len(_global_fails) >= _GLOBAL_FAIL_MAX:
         raise HTTPException(429, "Too many attempts. Try again in 15 minutes.")
 
     user_ok = hmac.compare_digest(body.username.strip().lower().encode(), expected_user.lower().encode())
     pw_ok = hmac.compare_digest(body.password.encode(), pw.encode())
     if not (user_ok and pw_ok):
         window.append(now)
+        _global_fails.append(now)
         raise HTTPException(401, "Incorrect username or password")
 
     window.clear()

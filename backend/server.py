@@ -3,6 +3,7 @@ import os
 from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.routing import APIRouter
 
 from db import db
@@ -38,10 +39,9 @@ async def health():
     """Readiness probe: verifies the API and the MongoDB connection."""
     try:
         await db.command("ping")
-        db_status = "connected"
+        return {"status": "ok", "database": "connected"}
     except Exception:
-        db_status = "unavailable"
-    return {"status": "ok", "database": db_status}
+        return JSONResponse(status_code=503, content={"status": "error", "database": "unavailable"})
 
 
 api_router.include_router(contact_router)

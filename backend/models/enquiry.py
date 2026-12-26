@@ -3,7 +3,25 @@ from enum import Enum
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
-SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,60}$")
+PHONE_RE = re.compile(r"^\+?[0-9][0-9\s\-()]{6,23}$")
+ALLOWED_PRODUCTS = {
+    "cumin-seeds",
+    "coriander-seeds",
+    "fennel-seeds",
+    "turmeric",
+    "red-chilli",
+    "black-pepper",
+    "cardamom",
+    "fenugreek-seeds",
+    "mustard-seeds",
+    "other",
+}
+
+
+def _collapse(v):
+    if isinstance(v, str):
+        return " ".join(v.split())
+    return v
 
 
 class ContactMessage(BaseModel):
@@ -14,10 +32,17 @@ class ContactMessage(BaseModel):
     phone: str = Field(min_length=7, max_length=25)
     message: str = Field(min_length=5, max_length=3000)
 
-    @field_validator("name", "phone", "message")
+    @field_validator("name", "phone", "message", mode="before")
     @classmethod
-    def collapse_whitespace(cls, v: str) -> str:
-        return " ".join(v.split())
+    def collapse_whitespace(cls, v):
+        return _collapse(v)
+
+    @field_validator("phone")
+    @classmethod
+    def validate_phone(cls, v: str) -> str:
+        if not PHONE_RE.match(v):
+            raise ValueError("Enter a valid phone number with country code")
+        return v
 
 
 class EnquiryType(str, Enum):
@@ -43,6 +68,7 @@ class ExportEnquiry(BaseModel):
     destinationPort: str = Field(min_length=2, max_length=120)
     additionalRequirements: str = Field(default="", max_length=3000)
     website: str = Field(default="", max_length=0)  # honeypot — must stay empty
+    submissionId: str | None = Field(default=None, max_length=64)
 
     @field_validator(
         "buyerName",
@@ -52,18 +78,32 @@ class ExportEnquiry(BaseModel):
         "estimatedQuantity",
         "preferredPackaging",
         "destinationPort",
+        "qualitySpecifications",
+        "additionalRequirements",
+        mode="before",
     )
     @classmethod
-    def collapse_whitespace(cls, v: str) -> str:
-        return " ".join(v.split())
+    def collapse_whitespace(cls, v):
+        return _collapse(v)
+
+    @field_validator("contactNumber")
+    @classmethod
+    def validate_phone(cls, v: str) -> str:
+        if not PHONE_RE.match(v):
+            raise ValueError("Enter a valid contact number with country code")
+        return v
 
     @field_validator("products")
     @classmethod
     def validate_products(cls, v: list[str]) -> list[str]:
+        cleaned = []
         for slug in v:
-            if not SLUG_RE.match(slug):
-                raise ValueError(f"Invalid product identifier: {slug}")
-        return v
+            s = (slug or "").strip()
+            if s not in ALLOWED_PRODUCTS:
+                raise ValueError(f"Unknown product identifier: {s}")
+            if s not in cleaned:
+                cleaned.append(s)
+        return cleaned
 
     @field_validator("website")
     @classmethod

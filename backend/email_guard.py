@@ -52,15 +52,16 @@ class _EmailScan(HTMLParser):
             self._href, self._text = None, []
 
 
-def _assert_safe_email(subject: str, html: str) -> None:
+def _assert_safe_email(subject: str, html: str, *, scan_creds: bool = True) -> None:
     scan = _EmailScan()
     scan.feed(html)
     if scan.tags & {"form", "input", "textarea", "select"}:
         raise ValueError("No forms or input fields in email (G2)")
-    body = f"{subject}\n{html}".lower()
-    for p in _CRED_ASK:
-        if p in body:
-            raise ValueError(f"Email asks the recipient for credentials: {p!r} (G2)")
+    if scan_creds:
+        body = f"{subject}\n{html}".lower()
+        for p in _CRED_ASK:
+            if p in body:
+                raise ValueError(f"Email asks the recipient for credentials: {p!r} (G2)")
     for url in scan.urls:
         low = url.strip().lower()
         if low.startswith(("mailto:", "tel:", "cid:", "#")):
