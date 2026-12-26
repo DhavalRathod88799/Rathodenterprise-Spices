@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Leaf } from 'lucide-react';
 import { Seo } from '../components/Seo';
@@ -7,6 +8,13 @@ import { spices } from '../data/spices';
 import { images } from '../lib/images';
 
 export default function OurSpicesPage() {
+  const [query, setQuery] = useState('');
+  const [form, setForm] = useState('');
+  const shown = spices.filter(
+    (s) =>
+      `${s.name} ${s.hindiName} ${s.botanical}`.toLowerCase().includes(query.trim().toLowerCase()) &&
+      s.forms.join(' ').includes(form),
+  );
   return (
     <>
       <Seo
@@ -48,8 +56,36 @@ export default function OurSpicesPage() {
             subtitle="Every enquiry is coordinated individually — product forms, quality expectations, packaging and destination are agreed with you before contracting."
           />
 
+          <div className="flex flex-col sm:flex-row gap-3 mb-8" data-testid="spices-filters">
+            <input
+              type="search"
+              aria-label="Search spices"
+              data-testid="spices-search-input"
+              placeholder="Search by name, e.g. jeera"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="flex-1 h-12 rounded-xl bg-white border border-[#D5DECD] px-4 text-forest-900 focus:outline-none focus:ring-2 focus:ring-[#0D5C3A]"
+            />
+            <select
+              aria-label="Filter by form"
+              data-testid="spices-form-filter"
+              value={form}
+              onChange={(e) => setForm(e.target.value)}
+              className="h-12 rounded-xl bg-white border border-[#D5DECD] px-4 text-forest-900 focus:outline-none focus:ring-2 focus:ring-[#0D5C3A]"
+            >
+              <option value="">All forms</option>
+              <option value="Whole">Whole</option>
+              <option value="Powder">Ground / powder</option>
+              <option value="Crushed">Crushed</option>
+            </select>
+          </div>
+          {shown.length === 0 && (
+            <p role="status" className="mb-8 text-forest-700/90" data-testid="spices-empty-filter">
+              No matching spice. You can still ask us about it through Request a Quote.
+            </p>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {spices.map((spice, i) => (
+            {shown.map((spice, i) => (
               <SpiceCard key={spice.slug} spice={spice} index={i} />
             ))}
           </div>

@@ -12,6 +12,7 @@ import InternationalTradePage from './pages/InternationalTradePage';
 import OurSpicesPage from './pages/OurSpicesPage';
 import SpiceDetailPage from './pages/SpiceDetailPage';
 import RequestQuotePage from './pages/RequestQuotePage';
+import FaqPage from './pages/FaqPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 /** Scrolls to #section links (e.g. /international-trade#export-capabilities), otherwise to top. */
@@ -45,6 +46,7 @@ function App() {
           <Route path="/request-quote" element={<RequestQuotePage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/admin/enquiries" element={<AdminEnquiriesPage />} />
+          <Route path="/faq" element={<FaqPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
         <Footer />

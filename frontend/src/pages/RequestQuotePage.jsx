@@ -39,6 +39,9 @@ const enquirySchema = z.object({
   qualitySpecifications: z.string().trim().max(3000, 'Maximum 3,000 characters allowed').optional().or(z.literal('')),
   destinationPort: z.string().trim().min(2, 'Destination port is required').max(120),
   additionalRequirements: z.string().trim().max(3000, 'Maximum 3,000 characters allowed').optional().or(z.literal('')),
+  productForm: z.string().trim().max(60),
+  sampleRequired: z.boolean(),
+  targetMarket: z.string().trim().max(200),
   website: z.string().max(0, 'Spam detected'),
 });
 
@@ -88,6 +91,9 @@ export default function RequestQuotePage() {
       qualitySpecifications: '',
       destinationPort: '',
       additionalRequirements: '',
+      productForm: '',
+      sampleRequired: false,
+      targetMarket: '',
       website: '',
     },
   });
@@ -143,6 +149,9 @@ export default function RequestQuotePage() {
       qualitySpecifications: '',
       destinationPort: '',
       additionalRequirements: '',
+      productForm: '',
+      sampleRequired: false,
+      targetMarket: '',
       website: '',
     });
   };
@@ -366,6 +375,34 @@ export default function RequestQuotePage() {
                     <FieldError message={errors.destinationPort?.message} testId="quote-destination-port-error" />
                   </div>
                 </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label htmlFor="productForm" className={labelCls}>Product Form</label>
+                    <select id="productForm" data-testid="quote-product-form" className={inputCls} {...register('productForm')}>
+                      <option value="">To be discussed</option>
+                      <option>Whole</option>
+                      <option>Ground / Powder</option>
+                      <option>Crushed</option>
+                      <option>Other</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="targetMarket" className={labelCls}>Target Market / Intended Use</label>
+                    <input
+                      id="targetMarket"
+                      data-testid="quote-target-market"
+                      maxLength={200}
+                      className={inputCls}
+                      placeholder="e.g. UK wholesale"
+                      {...register('targetMarket')}
+                    />
+                  </div>
+                </div>
+                <label className="flex items-center gap-2 text-sm text-forest-800 cursor-pointer">
+                  <input type="checkbox" data-testid="quote-sample-required" {...register('sampleRequired')} className="rounded border-[#D5DECD]" />
+                  I would like to discuss samples
+                </label>
 
                 <div>
                   <label htmlFor="qualitySpecifications" className={labelCls}>Additional Specifications</label>

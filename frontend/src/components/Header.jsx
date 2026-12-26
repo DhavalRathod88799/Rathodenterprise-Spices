@@ -10,6 +10,7 @@ export const navItems = [
   { label: 'Our Products', path: '/our-products', testId: 'our-products' },
   { label: 'Export Capabilities', path: '/international-trade', hash: '#export-capabilities', testId: 'export-capabilities' },
   { label: 'Quality & Packaging', path: '/international-trade', hash: '#quality-packaging', testId: 'quality-packaging' },
+  { label: 'FAQ', path: '/faq', testId: 'faq' },
   { label: 'Contact Us', path: '/contact', testId: 'contact' },
 ];
 
