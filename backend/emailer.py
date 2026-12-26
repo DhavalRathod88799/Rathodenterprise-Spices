@@ -41,6 +41,25 @@ async def send_email(*, to: list[str], subject: str, html: str, idempotency_key:
     """Send one email; `html` comes from a server-side template (G4). Returns the provider id."""
     _assert_safe_email(subject, html)
 
+    # 0) Google Apps Script Web App (100% free, uses your own Gmail over HTTPS port 443 — no new websites, no SMTP block)
+    gmail_webhook = (os.environ.get("GMAIL_WEBHOOK_URL") or "").strip()
+    if gmail_webhook:
+        secret = (os.environ.get("GMAIL_WEBHOOK_SECRET") or "").strip()
+        payload = {"to": to, "subject": subject, "html": html, "secret": secret}
+        async with httpx.AsyncClient(timeout=20, follow_redirects=True) as client:
+            resp = await client.post(gmail_webhook, json=payload)
+        if 200 <= resp.status_code < 300:
+            try:
+                data = resp.json()
+                if data.get("ok") is False:
+                    logger.error("Gmail webhook rejected: %s", data)
+                    raise HTTPException(502, "Gmail webhook rejected the request")
+            except ValueError:
+                pass
+            return "gmail-webhook-ok"
+        logger.error("Gmail webhook failed: %s %s", resp.status_code, resp.text[:300])
+        raise HTTPException(502, "Failed to send email via Google Apps Script")
+
     # 1) Preferred on Render Free Tier: Brevo HTTPS API (port 443 — never blocked by Render)
     brevo_key = (os.environ.get("BREVO_API_KEY") or "").strip()
     if brevo_key:

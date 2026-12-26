@@ -18,6 +18,8 @@ services:
         value: "*"
       - key: ENQUIRY_NOTIFY_EMAIL
         value: dhavalrathod6452@gmail.com
+      - key: GMAIL_WEBHOOK_URL
+        sync: false
       - key: BREVO_API_KEY
         sync: false
       - key: BREVO_SENDER_EMAIL
