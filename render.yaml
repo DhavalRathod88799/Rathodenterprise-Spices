@@ -17,4 +17,8 @@ services:
       - key: CORS_ORIGINS
         value: "*"
       - key: ENQUIRY_NOTIFY_EMAIL
-        value: rathodenterprise07@gmail.com
+        value: dhavalrathod6452@gmail.com
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false

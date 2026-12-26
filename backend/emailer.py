@@ -1,5 +1,9 @@
+import asyncio
 import logging
 import os
+import smtplib
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
 
 import httpx
 from fastapi import HTTPException
@@ -14,12 +18,54 @@ EMAIL_REPLY_TO = None
 BILLING_CODES = ("insufficient_credits", "integration_disabled", "daily_limit_reached")
 
 
+def _send_via_smtp(*, to: list[str], subject: str, html: str, smtp_host: str, smtp_port: int, smtp_user: str, smtp_password: str) -> str:
+    msg = MIMEMultipart("alternative")
+    msg["Subject"] = subject
+    msg["From"] = f"{EMAIL_FROM_NAME} <{smtp_user}>"
+    msg["To"] = ", ".join(to)
+    msg.attach(MIMEText(html, "html", "utf-8"))
+
+    if smtp_port == 465:
+        with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=20) as server:
+            server.login(smtp_user, smtp_password)
+            server.sendmail(smtp_user, to, msg.as_string())
+    else:
+        with smtplib.SMTP(smtp_host, smtp_port, timeout=20) as server:
+            server.starttls()
+            server.login(smtp_user, smtp_password)
+            server.sendmail(smtp_user, to, msg.as_string())
+    return "smtp-ok"
+
+
 async def send_email(*, to: list[str], subject: str, html: str, idempotency_key: str | None = None) -> str:
     """Send one email; `html` comes from a server-side template (G4). Returns the provider id."""
     _assert_safe_email(subject, html)
+
+    # Preferred: standard SMTP (e.g. Gmail with an App Password)
+    smtp_user = (os.environ.get("SMTP_USER") or "").strip()
+    smtp_password = (os.environ.get("SMTP_PASSWORD") or "").strip().replace(" ", "")
+    if smtp_user and smtp_password:
+        smtp_host = (os.environ.get("SMTP_HOST") or "smtp.gmail.com").strip()
+        smtp_port = int((os.environ.get("SMTP_PORT") or "465").strip())
+        try:
+            return await asyncio.to_thread(
+                _send_via_smtp,
+                to=to,
+                subject=subject,
+                html=html,
+                smtp_host=smtp_host,
+                smtp_port=smtp_port,
+                smtp_user=smtp_user,
+                smtp_password=smtp_password,
+            )
+        except Exception as exc:
+            logger.error("SMTP send failed: %s", exc)
+            raise HTTPException(502, "Failed to send email via SMTP")
+
+    # Fallback: Emergent email proxy if configured
     key = os.environ.get("EMERGENT_EMAIL_KEY")
     if not key:
-        raise HTTPException(503, "Email is not configured yet")
+        raise HTTPException(503, "Email is not configured yet (set SMTP_USER and SMTP_PASSWORD)")
     payload = {"to": to, "subject": subject, "html": html, "from_name": EMAIL_FROM_NAME}
     if EMAIL_REPLY_TO:
         payload["contact_email"] = EMAIL_REPLY_TO
