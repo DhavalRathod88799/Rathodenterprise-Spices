@@ -1,0 +1,169 @@
+{
+ "spices": [
+  {
+   "slug": "cumin-seeds",
+   "name": "Indian Cumin Seeds",
+   "hindiName": "Jeera",
+   "botanical": "Cuminum cyminum",
+   "image": "https://images.pexels.com/photos/10487762/pexels-photo-10487762.jpeg?auto=compress&cs=tinysrgb&w=1400",
+   "short": "Warm, earthy and intensely aromatic — Indian cumin is among the most widely traded spices in the world. Offered as whole seeds or ground powder, coordinated to buyer specifications.",
+   "long": [
+    "Cumin is one of India's flagship spice exports and an essential ingredient across virtually every world cuisine. Indian cumin is prized for its strong aroma and high volatile oil character.",
+    "Rathod Enterprise coordinates cumin procurement from established supply chains in the major growing belts, with cleaning, grading and processing arranged at processing facilities, followed by sampling and export documentation coordination for international buyers."
+   ],
+   "forms": [
+    "Whole Seeds",
+    "Ground Powder"
+   ],
+   "sourcing": "Cumin is cultivated extensively across Gujarat and Rajasthan — India's principal cumin-growing region. We coordinate sourcing from mandi and farm-level supply chains, matched to your required grade and form."
+  },
+  {
+   "slug": "coriander-seeds",
+   "name": "Indian Coriander Seeds",
+   "hindiName": "Dhania",
+   "botanical": "Coriandrum sativum",
+   "image": "https://images.pexels.com/photos/10487771/pexels-photo-10487771.jpeg?auto=compress&cs=tinysrgb&w=1400",
+   "short": "Bright, citrus-aromatic coriander seeds from India’s major growing belts — offered as whole seeds or milled powder for food processors, blenders and packers.",
+   "long": [
+    "Indian coriander is distinguished by its bold size and warm citrus aroma, and is a staple of spice blends, curries, pickles and baked goods worldwide.",
+    "We coordinate coriander seed supply in the forms and grading discussions your application requires — whole seeds for further processing or ground powder for direct manufacturing use — with samples arranged before contracting."
+   ],
+   "forms": [
+    "Whole Seeds",
+    "Ground Powder"
+   ],
+   "sourcing": "Coriander is grown extensively in Rajasthan, Madhya Pradesh and other Indian belts. We coordinate procurement and specification discussions with buyers across food processing, blending and packing industries."
+  },
+  {
+   "slug": "fennel-seeds",
+   "name": "Indian Fennel Seeds",
+   "hindiName": "Saunf",
+   "botanical": "Foeniculum vulgare",
+   "image": "https://images.pexels.com/photos/16858849/pexels-photo-16858849.jpeg?auto=compress&cs=tinysrgb&w=1400",
+   "short": "Sweet, aromatic fennel seeds prized for baking, confectionery, teas and mouth-fresheners. Sourced from Gujarat and Rajasthan growing regions and coordinated to buyer requirements.",
+   "long": [
+    "Indian fennel — particularly the green variety — is valued for its sweet, anise-like aroma and attractive seed appearance.",
+    "We coordinate fennel seed sourcing and export support for buyers in baking, beverages, confectionery and spice blending, with whole seeds and ground powder options discussed per requirement."
+   ],
+   "forms": [
+    "Whole Seeds",
+    "Ground Powder"
+   ],
+   "sourcing": "Fennel is predominantly grown in Gujarat and Rajasthan. Our sourcing coordination covers variety discussions, cleaning, grading and buyer-specific quality conversations before shipment."
+  },
+  {
+   "slug": "turmeric",
+   "name": "Indian Turmeric",
+   "hindiName": "Haldi",
+   "botanical": "Curcuma longa",
+   "image": "https://images.unsplash.com/photo-1606951444141-e5533feb55be?auto=format&fit=crop&w=1400&q=80",
+   "short": "Golden turmeric fingers and fine ground powder from India’s renowned turmeric belts — a cornerstone spice for food, beverage and wellness buyers worldwide.",
+   "long": [
+    "India is the world’s largest producer and exporter of turmeric, with famous growing belts each producing turmeric of distinct character.",
+    "Rathod Enterprise coordinates turmeric sourcing in finger and powder form, with specification discussions, sampling and documentation coordination handled directly with the buyer before contracting."
+   ],
+   "forms": [
+    "Whole Fingers",
+    "Ground Powder"
+   ],
+   "sourcing": "Turmeric belts such as Nizamabad, Salem and Sangli each yield distinct varieties. We coordinate procurement across these regions and align product form and quality discussions to your market."
+  },
+  {
+   "slug": "red-chilli",
+   "name": "Indian Red Chilli",
+   "hindiName": "Lal Mirch",
+   "botanical": "Capsicum annuum",
+   "image": "https://images.unsplash.com/photo-1602237514002-c2d8ae2da393?auto=format&fit=crop&w=1400&q=80",
+   "short": "Sun-dried red chillies from India’s celebrated chilli belts — whole dried pods, crushed flakes or fine powder, with pungency levels discussed and matched to your market.",
+   "long": [
+    "Indian dried red chilli is exported to every continent, with growing regions producing varieties that range from deeply coloured and mild to intensely pungent.",
+    "We coordinate red chilli sourcing in whole, crushed and powder form, facilitating pungency and colour discussions through samples so buyers can evaluate lots before confirming orders."
+   ],
+   "forms": [
+    "Whole Dried",
+    "Crushed Flakes",
+    "Ground Powder"
+   ],
+   "sourcing": "Regions such as Guntur (Andhra Pradesh) and Byadgi (Karnataka) anchor India’s chilli trade. We coordinate variety selection and sampling based on your target pungency and colour requirements."
+  },
+  {
+   "slug": "black-pepper",
+   "name": "Indian Black Pepper",
+   "hindiName": "Kali Mirch",
+   "botanical": "Piper nigrum",
+   "image": "https://images.pexels.com/photos/8559086/pexels-photo-8559086.jpeg?auto=compress&cs=tinysrgb&w=1400",
+   "short": "The “king of spices” from the Malabar coast — whole peppercorns, crushed or ground, sourced through Kerala’s long-established pepper trading networks.",
+   "long": [
+    "Black pepper from the Malabar coast has anchored the spice trade for centuries and remains India’s signature pepper origin.",
+    "We coordinate black pepper sourcing in whole peppercorn, crushed and ground forms, with grade discussions, sample evaluation and export documentation coordinated for food manufacturers, blenders and packers."
+   ],
+   "forms": [
+    "Whole Peppercorns",
+    "Crushed",
+    "Ground Powder"
+   ],
+   "sourcing": "Kerala’s Malabar region and other southern belts produce India’s pepper crop. We coordinate procurement through established trading channels and arrange samples for buyer evaluation."
+  },
+  {
+   "slug": "cardamom",
+   "name": "Green Cardamom",
+   "hindiName": "Elaichi",
+   "botanical": "Elettaria cardamomum",
+   "image": "https://images.pexels.com/photos/6086300/pexels-photo-6086300.jpeg?auto=compress&cs=tinysrgb&w=1400",
+   "short": "Premium green cardamom from the Western Ghats — bold pods graded by size, ideal for premium food, beverage and masala applications.",
+   "long": [
+    "Green cardamom, grown on the misty slopes of the Western Ghats, is one of the world’s most valued spices by weight.",
+    "We coordinate cardamom sourcing with size and quality discussions guided by buyer requirements, arranging sample evaluation and export documentation through the trade’s established channels."
+   ],
+   "forms": [
+    "Whole Pods",
+    "Seeds",
+    "Ground Powder"
+   ],
+   "sourcing": "Idukki and other Western Ghats districts in Kerala and Karnataka produce India’s cardamom. We coordinate origin selection and grading conversations to match premium market expectations."
+  },
+  {
+   "slug": "fenugreek-seeds",
+   "name": "Indian Fenugreek Seeds",
+   "hindiName": "Methi",
+   "botanical": "Trigonella foenum-graecum",
+   "image": "https://images.pexels.com/photos/35156984/pexels-photo-35156984.jpeg?auto=compress&cs=tinysrgb&w=1400",
+   "short": "Bitter-sweet fenugreek seeds for food, nutraceutical and spice blend applications — whole cleaned seeds and ground powder, coordinated per buyer needs.",
+   "long": [
+    "Fenugreek’s distinctive bitter-sweet aroma makes it indispensable in spice blends, pickles, condiments and health-food formulations.",
+    "We coordinate fenugreek seed supply in whole and ground form, with specification discussions, sampling and export documentation support arranged for processors and blenders."
+   ],
+   "forms": [
+    "Whole Seeds",
+    "Ground Powder"
+   ],
+   "sourcing": "Rajasthan and Gujarat anchor India’s fenugreek production. We coordinate sourcing and quality discussions with buyers before sampling and contracting."
+  },
+  {
+   "slug": "mustard-seeds",
+   "name": "Indian Mustard Seeds",
+   "hindiName": "Rai / Sarson",
+   "botanical": "Brassica nigra / juncea",
+   "image": "https://images.pexels.com/photos/18346906/pexels-photo-18346906.jpeg?auto=compress&cs=tinysrgb&w=1400",
+   "short": "Pungent brown and yellow mustard seeds for oil milling, food processing and condiment manufacturing, sourced from India’s northern and western belts.",
+   "long": [
+    "India is a major mustard producer, supplying both oil-crushing industries and food manufacturers worldwide.",
+    "We coordinate mustard seed sourcing in brown and yellow varieties, whole or crushed, with specification discussions and sample evaluation arranged before order confirmation."
+   ],
+   "forms": [
+    "Whole Seeds",
+    "Crushed / Powder"
+   ],
+   "sourcing": "Rajasthan, Uttar Pradesh and central India produce India’s mustard crop. We coordinate variety selection and quality discussions to suit oil milling and food processing buyers."
+  }
+ ],
+ "packaging": [
+  "25 kg bags",
+  "50 kg bags",
+  "Jute bags",
+  "PP (polypropylene) bags",
+  "Cartons",
+  "Vacuum packs",
+  "Custom / private-label packaging"
+ ]
+}

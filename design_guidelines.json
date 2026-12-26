@@ -1,0 +1,238 @@
+{
+  "colors": {
+    "surfaces": [
+      {
+        "name": "corporate_page",
+        "kind": "solid",
+        "bg": "#0B0F17",
+        "on_bg": "#F8FAFC",
+        "on_bg_muted": "#94A3B8"
+      },
+      {
+        "name": "corporate_division_card_fire",
+        "kind": "solid",
+        "bg": "#111827",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#CBD5E1",
+        "roles": {
+          "accent_badge": "#EF4444",
+          "accent_border": "#DC2626",
+          "cta_bg": "#DC2626",
+          "cta_text": "#FFFFFF"
+        }
+      },
+      {
+        "name": "corporate_division_card_spice",
+        "kind": "solid",
+        "bg": "#0D2818",
+        "on_bg": "#FDFBF7",
+        "on_bg_muted": "#C2D8C7",
+        "roles": {
+          "accent_badge": "#D4AF37",
+          "accent_border": "#1B4332",
+          "cta_bg": "#D4AF37",
+          "cta_text": "#0A1F13"
+        }
+      },
+      {
+        "name": "spice_page_light",
+        "kind": "solid",
+        "bg": "#FBF9F5",
+        "on_bg": "#0A1F13",
+        "on_bg_muted": "#334D3D"
+      },
+      {
+        "name": "spice_surface_pure_white",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#0A1F13",
+        "on_bg_muted": "#3D5A47"
+      },
+      {
+        "name": "spice_panel_warm_sand",
+        "kind": "solid",
+        "bg": "#F3EFE6",
+        "on_bg": "#0A1F13",
+        "on_bg_muted": "#3D5A47"
+      },
+      {
+        "name": "spice_hero_deep_forest",
+        "kind": "solid",
+        "bg": "#0A1F13",
+        "on_bg": "#FDFBF7",
+        "on_bg_muted": "#D6E5DB",
+        "roles": {
+          "gold_accent": "#D4AF37",
+          "gold_hover": "#E5C158",
+          "badge_bg": "#143D28",
+          "badge_border": "#285E40"
+        }
+      },
+      {
+        "name": "spice_hero_scrim",
+        "kind": "image",
+        "contrast_against": "#0A1F13",
+        "guarantee": "scrim: linear-gradient(180deg, rgba(10,31,19,0.88) 0%, rgba(10,31,19,0.72) 60%, rgba(10,31,19,0.95) 100%)",
+        "on_bg": "#FFFFFF",
+        "on_bg_muted": "#D6E5DB",
+        "roles": {
+          "link": "#D4AF37",
+          "highlight": "#F3EFE6"
+        }
+      },
+      {
+        "name": "spice_quote_form_panel",
+        "kind": "solid",
+        "bg": "#FFFFFF",
+        "on_bg": "#0A1F13",
+        "on_bg_muted": "#3D5A47",
+        "roles": {
+          "input_bg": "#FBF9F5",
+          "input_border": "#D5DECD",
+          "focus_ring": "#0D5C3A",
+          "error": "#B91C1C",
+          "success": "#15803D"
+        }
+      },
+      {
+        "name": "spice_footer_dark",
+        "kind": "solid",
+        "bg": "#06130B",
+        "on_bg": "#FDFBF7",
+        "on_bg_muted": "#9CB5A5",
+        "roles": {
+          "gold_accent": "#D4AF37",
+          "border": "#133320"
+        }
+      }
+    ],
+    "accent": "#D4AF37",
+    "on_accent": "#0A1F13",
+    "secondary_accent": "#0D5C3A",
+    "on_secondary_accent": "#FFFFFF"
+  },
+  "typography": {
+    "font_family_headings": "'Playfair Display', Georgia, serif",
+    "font_family_body": "'Manrope', -apple-system, BlinkMacSystemFont, sans-serif",
+    "font_family_subheadings": "'Sora', sans-serif",
+    "scale_px": {
+      "display": 56,
+      "h1": 44,
+      "h2": 32,
+      "h3": 24,
+      "h4": 20,
+      "body": 16,
+      "caption": 14
+    },
+    "body_tracking": "0.01em",
+    "heading_tracking": "-0.02em"
+  },
+  "entry_surfaces": {
+    "/": "split corporate homepage — primary brand banner top, dual business division showcase (Fire Safety left, Spice Export right) with distinct brand identities and direct routing CTA triggers",
+    "/international-trade": "editorial hero with deep forest green backdrop, gold overlines, spice sourcing origin map, 9-spice catalogue grid, export capability metrics, and structured B2B RFQ pipeline",
+    "/our-spices": "curated gallery layout with whole vs ground filters, comprehensive 9-spice cards with origin tags, aroma profiles, export grades, and sample request modals",
+    "/request-quote": "dual-column B2B trade desk — RFQ parameter form (incoterms, destination port, packaging specification) left, export coordination assurance badges and WhatsApp direct channel right"
+  },
+  "visual_enhancers": {
+    "spice_division_theme": {
+      "base": "Elegant off-white (#FBF9F5) and pure white (#FFFFFF) backgrounds with crisp 1px borders (#E5E1D8)",
+      "accents": "Subtle metallic Gold (#D4AF37) accents for labels, icons, and CTA badges; Deep Forest Green (#0A1F13 / #0D5C3A) for authority and natural origin",
+      "textures": "Subtle natural organic grain (2% opacity) overlay on hero and cards to eliminate digital flatness",
+      "borders": "1px hairline border with inner glow for high-tier B2B cards (border-emerald-950/20 or border-amber-900/10)"
+    },
+    "card_styles": {
+      "product_card": "Pure white background, 8px rounded corners, subtle warm drop shadow (0 4px 20px -2px rgba(10,31,19,0.06)), 1px hairline border (#EBE6DC), image top container with smooth zoom on hover, whole/ground toggle badges",
+      "division_card_spice": "Deep emerald-black (#0D2818) with gold gradient stroke (linear-gradient(135deg, rgba(212,175,55,0.4), rgba(212,175,55,0.05))), glowing border sheen on hover, Playfair Display heading, warm gold CTA",
+      "division_card_fire": "Preserved dark slate (#111827) with ember red stroke (rgba(220,38,38,0.4)), flame accent badges, Sora heading, red CTA"
+    }
+  },
+  "grids": {
+    "homepage_divisions": "grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 my-16 px-4 md:px-8 max-w-7xl mx-auto",
+    "spice_catalogue_grid": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-7xl mx-auto",
+    "services_trust_bento": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto",
+    "quote_page_layout": "grid grid-cols-1 lg:grid-cols-12 gap-12 max-w-7xl mx-auto items-start"
+  },
+  "motion": {
+    "hover_transition": "transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.2s ease",
+    "page_entrance": "staggered entrance with opacity and y-offset (y: 16px to 0, duration: 0.4s)",
+    "prefers_reduced_motion": "All motion strictly honors @media (prefers-reduced-motion: reduce) by disabling translate and scale transitions while preserving simple opacity fades"
+  },
+  "accessibility": {
+    "color_contrast_guarantee": "All text tokens meet APCA and WCAG AA standards (minimum 4.5:1 for body copy and 3:1 for large display titles). Strict white text on dark green (#0A1F13), and deep green text (#0A1F13) on cream/white backgrounds (#FBF9F5 / #FFFFFF)",
+    "form_accessibility": "Explicit field labels with htmlFor pairing, aria-describedby for validation feedback, clear 2px focus ring (#0D5C3A) with 2px offset",
+    "data_testids": "Every CTA, navigation link, tab, filter, and form input is tagged with clear role-based data-testid attributes"
+  },
+  "image_urls": [
+    {
+      "category": "hero_spice_overview",
+      "url": "https://images.pexels.com/photos/30296301/pexels-photo-30296301.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Vibrant Indian spices display for International Trade hero banner and overview section",
+      "placement": "International Trade Hero & Division Card banner"
+    },
+    {
+      "category": "turmeric_spice",
+      "url": "https://images.unsplash.com/photo-1741513599050-487ccfb86275?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2OTV8MHwxfHNlYXJjaHwzfHxpbmRpYW4lMjBzcGljZXMlMjBjdW1pbiUyMHR1cm1lcmljJTIwc2VlZHN8ZW58MHx8fHwxNzk3NzAxODM4fDA&ixlib=rb-4.1.0&q=85",
+      "description": "Authentic dried turmeric finger root and ground turmeric export grade",
+      "placement": "Catalogue Product: Indian Turmeric (Curcuma Longa)"
+    },
+    {
+      "category": "fennel_cumin_seeds",
+      "url": "https://images.unsplash.com/photo-1701189975842-591ebd1e26a2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2OTV8MHwxfHNlYXJjaHw0fHxpbmRpYW4lMjBzcGljZXMlMjBjdW1pbiUyMHR1cm1lcmljJTIwc2VlZHN8ZW58MHx8fHwxNzk3NzAxODM4fDA&ixlib=rb-4.1.0&q=85",
+      "description": "Premium whole green fennel and cumin seeds in clean glass container",
+      "placement": "Catalogue Products: Indian Cumin Seeds & Fennel Seeds"
+    },
+    {
+      "category": "cardamom_pods",
+      "url": "https://images.unsplash.com/photo-1541533693007-7ea47d894b0c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODl8MHwxfHNlYXJjaHwyfHxjYXJkYW1vbSUyMHBlcHBlciUyMGNvcmlhbmRlciUyMHNwaWNlcyUyMGV4cG9ydHxlbnwwfHx8fDE3OTc3MDE4Mzh8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Premium bold green cardamom pods close-up export grade",
+      "placement": "Catalogue Product: Green Cardamom (Elettaria Cardamomum)"
+    },
+    {
+      "category": "black_pepper_coriander",
+      "url": "https://images.unsplash.com/photo-1600728255690-edd070021d02?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODl8MHwxfHNlYXJjaHw0fHxjYXJkYW1vbSUyMHBlcHBlciUyMGNvcmlhbmRlciUyMHNwaWNlcyUyMGV4cG9ydHxlbnwwfHx8fDE3OTc3MDE4Mzh8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Malabar black pepper whole peppercorns and coriander export batches",
+      "placement": "Catalogue Products: Black Pepper & Coriander Seeds"
+    },
+    {
+      "category": "assorted_export_spices",
+      "url": "https://images.pexels.com/photos/8649386/pexels-photo-8649386.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Top view of traditional spice containers showing Red Chilli, Mustard Seeds, and Fenugreek",
+      "placement": "Catalogue Products: Red Chilli, Mustard Seeds, Fenugreek Seeds & Quality Sourcing section"
+    }
+  ],
+  "catalogue_products_specification": [
+    {"id": "cumin-seeds", "name": "Indian Cumin Seeds (Jeera)", "botanical": "Cuminum cyminum", "origin": "Gujarat / Rajasthan, India", "formats": ["Whole Seeds (Machine Cleaned / Sortex)", "Ground Powder"], "purity": "99% / 99.5% Sortex Clean", "packaging": "25kg / 50kg PP Bags, Jute Bags, Vacuum Pack"},
+    {"id": "turmeric", "name": "Indian Turmeric (Haldi)", "botanical": "Curcuma longa", "origin": "Nizamabad / Salem / Sangli, India", "formats": ["Fingers (Polished / Unpolished)", "Fine Ground Powder (Curcumin 2.5% to 5%)"], "purity": "100% Pure Natural", "packaging": "25kg / 50kg Double Layered Craft Paper / PP Bags"},
+    {"id": "coriander-seeds", "name": "Indian Coriander Seeds (Dhania)", "botanical": "Coriandrum sativum", "origin": "Rajasthan / Madhya Pradesh, India", "formats": ["Whole Seeds (Eagle / Scooter / Badami)", "Ground Powder"], "purity": "98% / 99% Machine Cleaned", "packaging": "20kg / 25kg / 40kg Jute / PP Bags"},
+    {"id": "fennel-seeds", "name": "Indian Fennel Seeds (Saunf)", "botanical": "Foeniculum vulgare", "origin": "Gujarat / Rajasthan, India", "formats": ["Green Fennel (Medium / Bold)", "Ground Powder"], "purity": "99% Sortex Clean", "packaging": "25kg / 50kg Export Grade Bags"},
+    {"id": "red-chilli", "name": "Indian Red Chilli (Lal Mirch)", "botanical": "Capsicum annuum", "origin": "Guntur (Andhra Pradesh) / Byadgi (Karnataka), India", "formats": ["Whole (With Stem / Stemless - S17 / Teja / Byadgi)", "Crushed Flakes", "Fine Powder (SHU 15,000 - 85,000)"], "purity": "100% Sun Dried", "packaging": "10kg / 25kg Cartons / Jute Bags"},
+    {"id": "black-pepper", "name": "Indian Black Pepper (Kali Mirch)", "botanical": "Piper nigrum", "origin": "Malabar / Tellicherry, Kerala, India", "formats": ["Whole Peppercorns (MG1 / 500-550 GL)", "Coarse Crushed", "Fine Powder"], "purity": "Garbled / Sortex Cleaned", "packaging": "25kg / 50kg Bags with Poly Liner"},
+    {"id": "cardamom", "name": "Green Cardamom (Elaichi)", "botanical": "Elettaria cardamomum", "origin": "Idukki, Kerala / Western Ghats, India", "formats": ["Whole Bold Green Pods (6mm, 7mm, 8mm+ Extra Bold)", "Seeds", "Powder"], "purity": "Premium Grade / Sorted by Size", "packaging": "5kg / 10kg Master Cartons with Vacuum Seal"},
+    {"id": "fenugreek-seeds", "name": "Indian Fenugreek Seeds (Methi)", "botanical": "Trigonella foenum-graecum", "origin": "Rajasthan / Gujarat, India", "formats": ["Whole Cleaned Seeds", "Ground Powder"], "purity": "99% Sortex Clean", "packaging": "25kg / 50kg PP Bags"},
+    {"id": "mustard-seeds", "name": "Indian Mustard Seeds (Rai / Sarson)", "botanical": "Brassica nigra / juncea", "origin": "Rajasthan / Uttar Pradesh, India", "formats": ["Small Black / Brown / Yellow Whole Seeds", "Crushed / Powder"], "purity": "99% Machine Clean", "packaging": "25kg / 50kg Bags"}
+  ],
+  "global_buyer_trust_modules": [
+    {"title": "Direct Farm & Mandi Sourcing", "description": "Structured procurement partnerships across primary spice hubs in Gujarat, Rajasthan, Kerala, and Andhra Pradesh."},
+    {"title": "Specification Coordination", "description": "Bespoke granulation, moisture threshold, volatile oil percentages, and Sortex purity calibrated to buyer contracts."},
+    {"title": "Export Quality Documentation", "description": "Coordination of Certificate of Origin, Phytosanitary inspection, Fumigation, and Lab Analysis reports (CoA)."},
+    {"title": "Custom Bulk Packaging", "description": "Multi-wall kraft paper bags, food-grade polypropylene (PP), jute sacks, and nitrogen-flushed container linings."},
+    {"title": "Sample Dispatch Pipeline", "description": "Swift international courier dispatch (DHL/FedEx) of authenticated lot samples for pre-shipment lab verification."},
+    {"title": "Incoterms & Port Coordination", "description": "Seamless execution across FOB (Mundra / Nhava Sheva / Cochin), CIF, CFR, and Door-to-Port logistics."}
+  ],
+  "navigation_structure": [
+    {"label": "Home", "path": "/", "data_testid": "nav-link-home"},
+    {"label": "Fire Safety", "path": "/#fire-safety", "division": "fire", "data_testid": "nav-link-fire-safety"},
+    {"label": "International Trade", "path": "/international-trade", "division": "trade", "badge": "New Division", "data_testid": "nav-link-intl-trade"},
+    {"label": "Our Spices", "path": "/our-spices", "division": "trade", "data_testid": "nav-link-our-spices"},
+    {"label": "About Rathod Enterprise", "path": "/#about", "data_testid": "nav-link-about"},
+    {"label": "Contact & RFQ", "path": "/request-quote", "is_cta": true, "data_testid": "nav-link-rfq"}
+  ],
+  "instructions_to_main_agent": [
+    "PRESERVE all existing Fire Safety sections, styles, and assets verbatim. Do NOT modify the red/ember dark mode aesthetic of fire safety components.",
+    "Implement the homepage 'Business Divisions' section as a 2-column showcase: Fire Safety & Industrial Solutions (red/dark) and International Import & Export (emerald green/gold).",
+    "Build the dedicated Spice Division pages (/international-trade, /our-spices, /request-quote) with the premium white/cream background, deep forest green (#0A1F13), and gold (#D4AF37) accents.",
+    "Include the full 9-spice catalogue with rich modal detail, whole/powder toggles, packaging options, and direct 'Request Quote' hooks.",
+    "Wire the buyer enquiry form with 4 enquiry types (Request a Quote, Request Product Samples, WhatsApp Enquiry, General Export Enquiry) and capture all key trade fields (Incoterms, Destination Port, Estimated Quantity, Packaging, Specifications).",
+    "Ensure seamless responsive behavior across mobile, tablet, and desktop, using Playfair Display for spice division editorial headers and Manrope/Sora for crisp data clarity."
+  ]
+}
