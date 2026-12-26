@@ -1,12 +1,16 @@
+import csv
 import hashlib
 import hmac
+import io
 import os
+import re
 import time
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 from datetime import datetime, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from db import db
@@ -19,20 +23,25 @@ _FAIL_MAX = 5
 _fails: dict[str, deque] = defaultdict(deque)
 
 
+def _admin_username() -> str:
+    return (os.environ.get("ADMIN_USERNAME") or "admin").strip()
+
+
 def _admin_password() -> str:
-    # Read at call time; set via the platform's secure secrets (never in frontend code)
+    # Read at call time; set via Render Environment secrets (never stored in code)
     pw = (os.environ.get("ADMIN_PASSWORD") or "").strip()
     if not pw:
         raise HTTPException(503, "Admin access is not configured yet")
     return pw
 
 
-def _sign(exp: int, pw: str) -> str:
-    key = hashlib.sha256(("rathod-admin:" + pw).encode()).digest()
+def _sign(exp: int, user: str, pw: str) -> str:
+    key = hashlib.sha256(f"rathod-admin:{user}:{pw}".encode()).digest()
     return hmac.new(key, str(exp).encode(), hashlib.sha256).hexdigest()
 
 
 def _require_admin(authorization: str | None) -> None:
+    user = _admin_username()
     pw = _admin_password()
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(401, "Not signed in")
@@ -41,20 +50,39 @@ def _require_admin(authorization: str | None) -> None:
         exp = int(exp_s)
     except ValueError:
         raise HTTPException(401, "Invalid session")
-    if exp < time.time() or not hmac.compare_digest(sig, _sign(exp, pw)):
+    if exp < time.time() or not hmac.compare_digest(sig, _sign(exp, user, pw)):
         raise HTTPException(401, "Session expired, please sign in again")
 
 
+def _safe_search_filter(q: str | None, fields: list[str]) -> dict:
+    term = (q or "").strip()
+    if not term:
+        return {}
+    rx = re.escape(term)
+    return {"$or": [{f: {"$regex": rx, "$options": "i"}} for f in fields]}
+
+
+def _contact_status_query(status: str) -> dict:
+    if status == "handled":
+        return {"status": "handled"}
+    if status == "new":
+        return {"$or": [{"status": "new"}, {"status": {"$exists": False}}]}
+    return {}
+
+
 class LoginRequest(BaseModel):
+    username: str = Field(default="admin", max_length=100)
     password: str = Field(min_length=1, max_length=200)
 
 
-class StatusUpdate(BaseModel):
-    status: Literal["new", "handled"]
+class EnquiryUpdate(BaseModel):
+    status: Literal["new", "handled"] | None = None
+    owner_note: str | None = Field(default=None, max_length=2000)
 
 
 @router.post("/login")
 async def admin_login(body: LoginRequest, request: Request):
+    expected_user = _admin_username()
     pw = _admin_password()
     ip = (request.headers.get("x-forwarded-for") or (request.client.host if request.client else "")).split(",")[0].strip()
     window = _fails[ip]
@@ -63,18 +91,80 @@ async def admin_login(body: LoginRequest, request: Request):
         window.popleft()
     if len(window) >= _FAIL_MAX:
         raise HTTPException(429, "Too many attempts. Try again in 15 minutes.")
-    if not hmac.compare_digest(body.password.encode(), pw.encode()):
+
+    user_ok = hmac.compare_digest(body.username.strip().lower().encode(), expected_user.lower().encode())
+    pw_ok = hmac.compare_digest(body.password.encode(), pw.encode())
+    if not (user_ok and pw_ok):
         window.append(now)
-        raise HTTPException(401, "Incorrect password")
+        raise HTTPException(401, "Incorrect username or password")
+
     window.clear()
     exp = int(now) + TOKEN_TTL_SECONDS
-    return {"token": f"{exp}.{_sign(exp, pw)}", "expires_at": exp}
+    return {"token": f"{exp}.{_sign(exp, expected_user, pw)}", "expires_at": exp, "username": expected_user}
+
+
+@router.get("/stats")
+async def get_stats(authorization: str | None = Header(None)):
+    _require_admin(authorization)
+    now_ym = datetime.now(timezone.utc).strftime("%Y-%m")
+
+    enquiries = await db.export_enquiries.find({}, {"_id": 0, "status": 1, "created_at": 1, "products": 1, "country": 1}).to_list(2000)
+    contacts_all = await db.contact_messages.count_documents({})
+    contacts_handled = await db.contact_messages.count_documents({"status": "handled"})
+
+    product_counts: Counter = Counter()
+    country_counts: Counter = Counter()
+    enq_new = 0
+    enq_handled = 0
+    enq_this_month = 0
+
+    for item in enquiries:
+        if item.get("status") == "handled":
+            enq_handled += 1
+        else:
+            enq_new += 1
+        if str(item.get("created_at") or "").startswith(now_ym):
+            enq_this_month += 1
+        for p in item.get("products") or []:
+            product_counts[p] += 1
+        country = (item.get("country") or "").strip()
+        if country:
+            country_counts[country] += 1
+
+    return {
+        "enquiries": {
+            "total": len(enquiries),
+            "new": enq_new,
+            "handled": enq_handled,
+            "this_month": enq_this_month,
+        },
+        "contacts": {
+            "total": contacts_all,
+            "new": max(0, contacts_all - contacts_handled),
+            "handled": contacts_handled,
+        },
+        "top_products": [{"name": k, "count": v} for k, v in product_counts.most_common(5)],
+        "top_countries": [{"name": k, "count": v} for k, v in country_counts.most_common(5)],
+    }
 
 
 @router.get("/enquiries")
-async def list_enquiries(status: Literal["all", "new", "handled"] = "all", authorization: str | None = Header(None)):
+async def list_enquiries(
+    status: Literal["all", "new", "handled"] = "all",
+    q: str = "",
+    authorization: str | None = Header(None),
+):
     _require_admin(authorization)
-    query = {} if status == "all" else {"status": status}
+    clauses = []
+    if status != "all":
+        clauses.append({"status": status})
+    search_clause = _safe_search_filter(
+        q, ["reference_id", "buyerName", "companyName", "businessEmail", "country", "products", "owner_note"]
+    )
+    if search_clause:
+        clauses.append(search_clause)
+    query = {"$and": clauses} if len(clauses) > 1 else (clauses[0] if clauses else {})
+
     items = await db.export_enquiries.find(query, {"_id": 0, "client_ip": 0}).sort("created_at", -1).to_list(500)
     counts = {
         "all": await db.export_enquiries.count_documents({}),
@@ -85,10 +175,143 @@ async def list_enquiries(status: Literal["all", "new", "handled"] = "all", autho
 
 
 @router.patch("/enquiries/{reference_id}")
-async def update_enquiry(reference_id: str, body: StatusUpdate, authorization: str | None = Header(None)):
+async def update_enquiry(reference_id: str, body: EnquiryUpdate, authorization: str | None = Header(None)):
     _require_admin(authorization)
-    update = {"status": body.status, "handled_at": datetime.now(timezone.utc).isoformat() if body.status == "handled" else None}
+    update: dict = {}
+    if body.status is not None:
+        update["status"] = body.status
+        update["handled_at"] = datetime.now(timezone.utc).isoformat() if body.status == "handled" else None
+    if body.owner_note is not None:
+        update["owner_note"] = body.owner_note.strip()
+    if not update:
+        raise HTTPException(400, "No fields to update")
     res = await db.export_enquiries.update_one({"reference_id": reference_id}, {"$set": update})
     if res.matched_count == 0:
         raise HTTPException(404, "Enquiry not found")
-    return {"status": "ok", "reference_id": reference_id, "new_status": body.status}
+    return {"status": "ok", "reference_id": reference_id, **update}
+
+
+@router.delete("/enquiries/{reference_id}")
+async def delete_enquiry(reference_id: str, authorization: str | None = Header(None)):
+    _require_admin(authorization)
+    res = await db.export_enquiries.delete_one({"reference_id": reference_id})
+    if res.deleted_count == 0:
+        raise HTTPException(404, "Enquiry not found")
+    return {"status": "ok", "deleted": reference_id}
+
+
+@router.get("/contacts")
+async def list_contacts(
+    status: Literal["all", "new", "handled"] = "all",
+    q: str = "",
+    authorization: str | None = Header(None),
+):
+    _require_admin(authorization)
+    clauses = []
+    sq = _contact_status_query(status)
+    if sq:
+        clauses.append(sq)
+    search_clause = _safe_search_filter(q, ["name", "email", "phone", "message", "owner_note"])
+    if search_clause:
+        clauses.append(search_clause)
+    query = {"$and": clauses} if len(clauses) > 1 else (clauses[0] if clauses else {})
+
+    items = await db.contact_messages.find(query, {"_id": 0}).sort("created_at", -1).to_list(500)
+    for item in items:
+        item.setdefault("status", "new")
+    all_count = await db.contact_messages.count_documents({})
+    handled_count = await db.contact_messages.count_documents({"status": "handled"})
+    counts = {
+        "all": all_count,
+        "new": max(0, all_count - handled_count),
+        "handled": handled_count,
+    }
+    return {"items": items, "counts": counts}
+
+
+@router.patch("/contacts/{contact_id}")
+async def update_contact(contact_id: str, body: EnquiryUpdate, authorization: str | None = Header(None)):
+    _require_admin(authorization)
+    update: dict = {}
+    if body.status is not None:
+        update["status"] = body.status
+        update["handled_at"] = datetime.now(timezone.utc).isoformat() if body.status == "handled" else None
+    if body.owner_note is not None:
+        update["owner_note"] = body.owner_note.strip()
+    if not update:
+        raise HTTPException(400, "No fields to update")
+    res = await db.contact_messages.update_one({"id": contact_id}, {"$set": update})
+    if res.matched_count == 0:
+        raise HTTPException(404, "Contact message not found")
+    return {"status": "ok", "id": contact_id, **update}
+
+
+@router.delete("/contacts/{contact_id}")
+async def delete_contact(contact_id: str, authorization: str | None = Header(None)):
+    _require_admin(authorization)
+    res = await db.contact_messages.delete_one({"id": contact_id})
+    if res.deleted_count == 0:
+        raise HTTPException(404, "Contact message not found")
+    return {"status": "ok", "deleted": contact_id}
+
+
+@router.get("/export.csv")
+async def export_csv(
+    kind: Literal["enquiries", "contacts"] = "enquiries",
+    authorization: str | None = Header(None),
+):
+    _require_admin(authorization)
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+
+    if kind == "enquiries":
+        items = await db.export_enquiries.find({}, {"_id": 0, "client_ip": 0}).sort("created_at", -1).to_list(2000)
+        writer.writerow([
+            "Reference", "Status", "Created At (UTC)", "Enquiry Type",
+            "Buyer Name", "Company", "Email", "Country", "Phone",
+            "Products", "Quantity", "Packaging", "Destination Port",
+            "Specifications", "Message", "Email Status", "Owner Note",
+        ])
+        for e in items:
+            writer.writerow([
+                e.get("reference_id", ""),
+                e.get("status", "new"),
+                e.get("created_at", ""),
+                e.get("enquiryType", ""),
+                e.get("buyerName", ""),
+                e.get("companyName", ""),
+                e.get("businessEmail", ""),
+                e.get("country", ""),
+                e.get("contactNumber", ""),
+                ", ".join(e.get("products") or []),
+                e.get("estimatedQuantity", ""),
+                e.get("preferredPackaging", ""),
+                e.get("destinationPort", ""),
+                e.get("qualitySpecifications", ""),
+                e.get("additionalRequirements", ""),
+                e.get("email_status", ""),
+                e.get("owner_note", ""),
+            ])
+        filename = "rathod-enterprise-enquiries.csv"
+    else:
+        items = await db.contact_messages.find({}, {"_id": 0}).sort("created_at", -1).to_list(2000)
+        writer.writerow(["ID", "Status", "Created At (UTC)", "Name", "Email", "Phone", "Message", "Email Status", "Owner Note"])
+        for c in items:
+            writer.writerow([
+                c.get("id", ""),
+                c.get("status", "new"),
+                c.get("created_at", ""),
+                c.get("name", ""),
+                c.get("email", ""),
+                c.get("phone", ""),
+                c.get("message", ""),
+                c.get("email_status", ""),
+                c.get("owner_note", ""),
+            ])
+        filename = "rathod-enterprise-contacts.csv"
+
+    return Response(
+        content=buf.getvalue().encode("utf-8-sig"),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
