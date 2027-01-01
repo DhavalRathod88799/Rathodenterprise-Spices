@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin/enquiries
 
-Sitemap: https://rathodenterprise-spices-iyvi.vercel.app/sitemap.xml
+Sitemap: https://www.rathodenterpriseglobal.in/sitemap.xml
