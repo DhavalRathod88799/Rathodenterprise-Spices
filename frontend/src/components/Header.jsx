@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, ShoppingBag } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { motion, AnimatePresence, useScroll, useSpring } from 'framer-motion';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { useRfqBasket } from '../context/RfqBasketContext';
 
 export const navItems = [
   { label: 'Home', path: '/', testId: 'home' },
@@ -37,7 +36,6 @@ export const Wordmark = ({ light = false, compact = false }) => (
 export const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const { items: basketItems, setIsOpen: setBasketOpen } = useRfqBasket();
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
   const navigate = useNavigate();
@@ -92,21 +90,6 @@ export const Header = () => {
           </nav>
 
           <div className="hidden xl:flex items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => setBasketOpen(true)}
-              data-testid="header-basket-button"
-              aria-label="Open RFQ basket"
-              className="relative inline-flex items-center gap-1.5 rounded-full border border-forest-800/25 bg-white px-3.5 py-2 text-[12.5px] font-bold text-forest-900 hover:border-gold hover:text-gold-dark transition-colors"
-            >
-              <ShoppingBag className="w-4 h-4" />
-              <span>RFQ</span>
-              {basketItems.length > 0 && (
-                <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] rounded-full bg-gold px-1 text-[10px] font-bold text-forest-900">
-                  {basketItems.length}
-                </span>
-              )}
-            </button>
             <Link
               to="/request-quote"
               data-testid="header-cta"

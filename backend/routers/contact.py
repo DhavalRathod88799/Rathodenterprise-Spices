@@ -51,6 +51,7 @@ async def submit_contact(message: ContactMessage, request: Request, background_t
         raise HTTPException(429, "Too many messages. Please try again later or contact us on WhatsApp.")
     notify = (os.environ.get("ENQUIRY_NOTIFY_EMAIL") or "").strip()
     doc = message.model_dump()
+    doc.pop("website", None)
     doc["id"] = str(uuid.uuid4())
     doc["status"] = "new"
     doc["created_at"] = datetime.now(timezone.utc).isoformat()

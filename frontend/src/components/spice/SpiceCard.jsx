@@ -1,18 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Plus, Check, FileDown } from 'lucide-react';
+import { FileDown } from 'lucide-react';
 import { Reveal } from '../motion';
-import { useRfqBasket } from '../../context/RfqBasketContext';
 
 /**
  * Spice product card — image, name, short description, whole/powder options,
- * Add to RFQ Basket, Spec Sheet PDF, Request a Quote.
+ * Request a Quote, Spec Sheet PDF.
  */
-export const SpiceCard = ({ spice, index = 0 }) => {
-  const { addItem, hasItem } = useRfqBasket();
-  const inBasket = hasItem(spice.slug);
-  return (
+export const SpiceCard = ({ spice, index = 0 }) => (
   <Reveal delay={(index % 3) * 0.08} y={24}>
     <motion.article
       whileHover={{ y: -6 }}
@@ -49,26 +45,14 @@ export const SpiceCard = ({ spice, index = 0 }) => {
         </p>
         <p className="text-sm text-forest-700/85 leading-relaxed flex-1">{spice.short}</p>
 
-        <div className="grid grid-cols-2 gap-2.5 mt-5">
+        <div className="mt-5">
           <Link
             to={`/request-quote?product=${spice.slug}&type=request_quote`}
             data-testid={`spice-quote-${spice.slug}`}
-            className="btn-shine inline-flex items-center justify-center rounded-full bg-forest-800 px-3 py-2.5 text-xs font-bold text-cream hover:bg-gold hover:text-forest-900 transition-colors duration-300 text-center"
+            className="btn-shine flex w-full items-center justify-center rounded-full bg-forest-800 px-3 py-2.5 text-xs font-bold text-cream hover:bg-gold hover:text-forest-900 transition-colors duration-300 text-center"
           >
             Request Quote
           </Link>
-          <button
-            type="button"
-            onClick={() => addItem(spice)}
-            data-testid={`spice-basket-${spice.slug}`}
-            className={`inline-flex items-center justify-center rounded-full border px-3 py-2.5 text-xs font-bold transition-colors duration-300 text-center ${
-              inBasket
-                ? 'border-green-600 bg-green-50 text-green-800'
-                : 'border-forest-800/30 text-forest-800 hover:border-gold hover:text-gold-dark'
-            }`}
-          >
-            {inBasket ? <><Check className="w-3.5 h-3.5 mr-1" /> Added</> : <><Plus className="w-3.5 h-3.5 mr-1" /> RFQ Basket</>}
-          </button>
         </div>
         <a
           href={`/specs/${spice.slug}.pdf`}
@@ -81,7 +65,6 @@ export const SpiceCard = ({ spice, index = 0 }) => {
       </div>
     </motion.article>
   </Reveal>
-  );
-};
+);
 
 export default SpiceCard;

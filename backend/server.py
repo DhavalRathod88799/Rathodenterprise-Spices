@@ -14,8 +14,15 @@ from routers.admin import router as admin_router
 load_dotenv()
 
 CORS_ORIGINS = os.environ.get("CORS_ORIGINS", "*")
+ENABLE_API_DOCS = os.environ.get("ENABLE_API_DOCS", "false").strip().lower() == "true"
 
-app = FastAPI(title="Rathod Enterprise API", version="1.0.0")
+app = FastAPI(
+    title="Rathod Enterprise API",
+    version="1.0.0",
+    docs_url="/docs" if ENABLE_API_DOCS else None,
+    redoc_url="/redoc" if ENABLE_API_DOCS else None,
+    openapi_url="/openapi.json" if ENABLE_API_DOCS else None,
+)
 
 _origins = (
     ["*"]
@@ -26,8 +33,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=_origins,
     allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 # All endpoints live on api_router under /api

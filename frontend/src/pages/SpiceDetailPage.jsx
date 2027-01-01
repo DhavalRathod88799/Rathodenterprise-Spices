@@ -1,16 +1,14 @@
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, ChevronRight, MessageCircle, Sprout, Package, Plus, Check, FileDown } from 'lucide-react';
+import { ArrowRight, ChevronRight, MessageCircle, Sprout, Package, FileDown } from 'lucide-react';
 import { Seo } from '../components/Seo';
 import { SpiceCard } from '../components/spice/SpiceCard';
 import { getSpiceBySlug, spices, PACKAGING_OPTIONS } from '../data/spices';
 import { EXPORT_WHATSAPP_URL } from '../lib/contact';
-import { useRfqBasket } from '../context/RfqBasketContext';
 
 /** Reusable product detail page for every spice in the catalogue. */
 export default function SpiceDetailPage() {
   const { slug } = useParams();
   const spice = getSpiceBySlug(slug);
-  const { addItem, hasItem } = useRfqBasket();
 
   if (!spice) {
     return (
@@ -98,18 +96,6 @@ export default function SpiceDetailPage() {
                   Request a Quote
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => addItem(spice)}
-                  data-testid="spice-detail-basket-btn"
-                  className={`inline-flex items-center justify-center whitespace-nowrap rounded-full border px-6 py-3.5 text-sm font-bold transition-colors duration-300 ${
-                    hasItem(spice.slug)
-                      ? 'border-green-600 bg-green-50 text-green-800'
-                      : 'border-forest-800/30 text-forest-800 hover:border-gold hover:text-gold-dark'
-                  }`}
-                >
-                  {hasItem(spice.slug) ? <><Check className="w-4 h-4 mr-2" /> In RFQ Basket</> : <><Plus className="w-4 h-4 mr-2" /> Add to RFQ Basket</>}
-                </button>
                 <a
                   href={`/specs/${spice.slug}.pdf`}
                   download

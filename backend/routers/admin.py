@@ -21,8 +21,22 @@ TOKEN_TTL_SECONDS = 8 * 3600
 _FAIL_WINDOW = 900
 _FAIL_MAX = 5
 _GLOBAL_FAIL_MAX = 50
+_MAX_TRACKED_IPS = 10000
 _fails: dict[str, deque] = defaultdict(deque)
 _global_fails: deque = deque()
+
+
+def _prune_ip_map(store: dict[str, deque], now: float, window_seconds: int) -> None:
+    stale = [k for k, dq in store.items() if not dq or now - dq[-1] > window_seconds]
+    for k in stale:
+        store.pop(k, None)
+
+
+def _csv_safe(value) -> str:
+    text = "" if value is None else str(value)
+    if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + text
+    return text
 
 
 def _admin_username() -> str:
@@ -88,8 +102,12 @@ async def admin_login(body: LoginRequest, request: Request):
     pw = _admin_password()
     forwarded = request.headers.get("x-forwarded-for")
     ip = (forwarded.split(",")[-1].strip() if forwarded else (request.client.host if request.client else "unknown"))
-    window = _fails[ip]
     now = time.time()
+    if len(_fails) > 200:
+        _prune_ip_map(_fails, now, _FAIL_WINDOW)
+    if ip not in _fails and len(_fails) >= _MAX_TRACKED_IPS:
+        raise HTTPException(429, "Too many attempts. Try again in 15 minutes.")
+    window = _fails[ip]
     while window and now - window[0] > _FAIL_WINDOW:
         window.popleft()
     while _global_fails and now - _global_fails[0] > _FAIL_WINDOW:
@@ -281,26 +299,26 @@ async def export_csv(
         ])
         for e in items:
             writer.writerow([
-                e.get("reference_id", ""),
-                e.get("status", "new"),
-                e.get("created_at", ""),
-                e.get("enquiryType", ""),
-                e.get("buyerName", ""),
-                e.get("companyName", ""),
-                e.get("businessEmail", ""),
-                e.get("country", ""),
-                e.get("contactNumber", ""),
-                ", ".join(e.get("products") or []),
-                e.get("estimatedQuantity", ""),
-                e.get("preferredPackaging", ""),
-                e.get("destinationPort", ""),
-                e.get("productForm", ""),
+                _csv_safe(e.get("reference_id", "")),
+                _csv_safe(e.get("status", "new")),
+                _csv_safe(e.get("created_at", "")),
+                _csv_safe(e.get("enquiryType", "")),
+                _csv_safe(e.get("buyerName", "")),
+                _csv_safe(e.get("companyName", "")),
+                _csv_safe(e.get("businessEmail", "")),
+                _csv_safe(e.get("country", "")),
+                _csv_safe(e.get("contactNumber", "")),
+                _csv_safe(", ".join(e.get("products") or [])),
+                _csv_safe(e.get("estimatedQuantity", "")),
+                _csv_safe(e.get("preferredPackaging", "")),
+                _csv_safe(e.get("destinationPort", "")),
+                _csv_safe(e.get("productForm", "")),
                 "Yes" if e.get("sampleRequired") else "No",
-                e.get("targetMarket", ""),
-                e.get("qualitySpecifications", ""),
-                e.get("additionalRequirements", ""),
-                e.get("email_status", ""),
-                e.get("owner_note", ""),
+                _csv_safe(e.get("targetMarket", "")),
+                _csv_safe(e.get("qualitySpecifications", "")),
+                _csv_safe(e.get("additionalRequirements", "")),
+                _csv_safe(e.get("email_status", "")),
+                _csv_safe(e.get("owner_note", "")),
             ])
         filename = "rathod-enterprise-enquiries.csv"
     else:
@@ -308,15 +326,15 @@ async def export_csv(
         writer.writerow(["ID", "Status", "Created At (UTC)", "Name", "Email", "Phone", "Message", "Email Status", "Owner Note"])
         for c in items:
             writer.writerow([
-                c.get("id", ""),
-                c.get("status", "new"),
-                c.get("created_at", ""),
-                c.get("name", ""),
-                c.get("email", ""),
-                c.get("phone", ""),
-                c.get("message", ""),
-                c.get("email_status", ""),
-                c.get("owner_note", ""),
+                _csv_safe(c.get("id", "")),
+                _csv_safe(c.get("status", "new")),
+                _csv_safe(c.get("created_at", "")),
+                _csv_safe(c.get("name", "")),
+                _csv_safe(c.get("email", "")),
+                _csv_safe(c.get("phone", "")),
+                _csv_safe(c.get("message", "")),
+                _csv_safe(c.get("email_status", "")),
+                _csv_safe(c.get("owner_note", "")),
             ])
         filename = "rathod-enterprise-contacts.csv"
 

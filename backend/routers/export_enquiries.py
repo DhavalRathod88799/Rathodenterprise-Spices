@@ -40,7 +40,14 @@ ENQUIRY_LABELS = {
 # Light in-memory throttle: max 8 enquiries per IP per 10 minutes
 _THROTTLE_WINDOW_SECONDS = 600
 _THROTTLE_MAX_HITS = 8
+_MAX_TRACKED_IPS = 10000
 _hits: dict[str, deque] = defaultdict(deque)
+
+
+def _prune_hits(now: float) -> None:
+    stale = [k for k, dq in _hits.items() if not dq or now - dq[-1] > _THROTTLE_WINDOW_SECONDS]
+    for k in stale:
+        _hits.pop(k, None)
 
 
 def _client_ip(request: Request) -> str:
@@ -53,6 +60,11 @@ def _client_ip(request: Request) -> str:
 
 def _throttled(ip: str) -> bool:
     now = time.time()
+    if len(_hits) > 200:
+        _prune_hits(now)
+    # Preserve unexpired per-IP counters at capacity: reject newly seen IPs instead of evicting active limits
+    if ip not in _hits and len(_hits) >= _MAX_TRACKED_IPS:
+        return True
     window = _hits[ip]
     while window and now - window[0] > _THROTTLE_WINDOW_SECONDS:
         window.popleft()

@@ -77,7 +77,7 @@ const guides = [
     title: 'How to Prepare a Strong RFQ',
     summary: 'A checklist that helps you receive faster, more accurate export quotations.',
     points: [
-      'Use our multi-product RFQ Basket to combine all needed spices into one consolidated enquiry.',
+      'Select all the spices you need directly in our Request a Quote form to send one consolidated enquiry.',
       'Include product names, preferred forms, estimated quantity, packaging type, destination country, and port.',
       'Attach or note any specific documentation, labelling, or shipment timing requirements.',
     ],

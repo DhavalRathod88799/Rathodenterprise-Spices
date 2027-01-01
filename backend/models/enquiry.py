@@ -31,6 +31,7 @@ class ContactMessage(BaseModel):
     email: EmailStr
     phone: str = Field(min_length=7, max_length=25)
     message: str = Field(min_length=5, max_length=3000)
+    website: str = Field(default="", max_length=0)  # honeypot — must stay empty
 
     @field_validator("name", "phone", "message", mode="before")
     @classmethod
@@ -42,6 +43,13 @@ class ContactMessage(BaseModel):
     def validate_phone(cls, v: str) -> str:
         if not PHONE_RE.match(v):
             raise ValueError("Enter a valid phone number with country code")
+        return v
+
+    @field_validator("website")
+    @classmethod
+    def honeypot_must_be_empty(cls, v: str) -> str:
+        if v:
+            raise ValueError("Spam detected")
         return v
 
 
